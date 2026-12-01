@@ -1,0 +1,19 @@
+[Unit]
+Description=SuperPower Endpoint Agent
+Documentation=https://www.example.com
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Runs as ROOT so it can read any log, inspect services, and perform admin-level
+# troubleshooting (like an EDR/RMM sensor). Only outbound 443/TCP to the master is
+# required; no inbound ports are opened on the host.
+# Enroll first:  superpower-agent enroll --server https://master --code <CODE>
+User=root
+ExecStart=/usr/local/bin/superpower-agent run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

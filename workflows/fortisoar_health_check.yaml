@@ -1,0 +1,88 @@
+# SuperPower troubleshooting workflow plugin — FortiSOAR Health Check.
+# Declarative plugin loaded at runtime; uses only the exposed tool catalog.
+# See docs/17-workflow-engine.md.
+id: fortisoar.health_check
+name: FortiSOAR Health Check
+version: 1.0.0
+applies_to: [FortiSOAR]
+description: End-to-end health assessment of a FortiSOAR node.
+inputs:
+  - name: infra_id
+    type: infra_ref
+    required: true
+steps:
+  - id: services
+    name: Service Check
+    tool: agent.ssh_command
+    args: { command: "systemctl --no-pager status fortisoar-postgresql rabbitmq-server fortisoar-uwsgi" }
+    classification: DIAGNOSTIC
+    expect: { stdout_contains: "active (running)" }
+    on_fail: { severity: high, continue: true }
+
+  - id: disk
+    name: Disk Check
+    tool: agent.get_disk
+    classification: DIAGNOSTIC
+    assert: { metric: "max_usage_pct", lt: 85 }
+    on_fail: { severity: high, continue: true }
+
+  - id: memory
+    name: Memory Check
+    tool: agent.ssh_command
+    args: { command: "free -m" }
+    classification: DIAGNOSTIC
+    on_fail: { severity: medium, continue: true }
+
+  - id: celery
+    name: Process Check
+    tool: agent.ssh_command
+    args: { command: "ps -ef | grep -c '[c]elery'" }
+    classification: DIAGNOSTIC
+    assert: { stdout_int_gte: 1 }
+    on_fail: { severity: critical, continue: true }
+
+  - id: amqp_port
+    name: Port Check (AMQP)
+    tool: agent.check_port
+    args: { host_from_infra: true, port: 5672 }
+    classification: READ_ONLY
+    on_fail: { severity: critical, continue: true }
+
+  - id: db_port
+    name: Database Check
+    tool: agent.check_port
+    args: { host_from_infra: true, port: 5432 }
+    classification: READ_ONLY
+    on_fail: { severity: critical, continue: false }
+
+  - id: logs
+    name: Log Check
+    tool: agent.collect_logs
+    args: { unit: "fortisoar", since: "1h", grep: "ERROR|CRITICAL" }
+    classification: DIAGNOSTIC
+
+  - id: api
+    name: API Check
+    tool: agent.api_call
+    args: { method: "GET", path: "/api/3/" }
+    classification: READ_ONLY
+    on_fail: { severity: high, continue: true }
+
+# Proposed remediations are NEVER auto-run when HIGH_RISK/DESTRUCTIVE — they open
+# an approval (docs/12). Claude or an operator decides whether to apply them.
+remediations:
+  - when: "celery.stdout_int == 0"
+    propose:
+      tool: agent.ssh_command
+      args: { command: "systemctl restart fortisoar-uwsgi" }
+      classification: HIGH_RISK
+      reason: "No celery workers detected; restart app tier to respawn workers."
+  - when: "amqp_port.failed == true"
+    propose:
+      tool: agent.ssh_command
+      args: { command: "systemctl restart rabbitmq-server" }
+      classification: HIGH_RISK
+      reason: "AMQP port 5672 not accepting connections; restart the broker."
+
+output:
+  summary_template: "FortiSOAR {{infra.name}}: {{failed_count}} issue(s). {{top_finding}}"

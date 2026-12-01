@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   SuperPower theme, from the SuperPower logo: cyan #00AEEF + navy #10498B.
+   Light (white + blue) is the default; html.dark switches to the dark SOC
+   console (toggle in the sidebar and on the login page, kept in localStorage).
+   Pages keep plain Tailwind classes; this layer remaps the colour utilities
+   they use.
+   ========================================================================== */
+:root {
+  --to-cyan: #00aeef;
+  --to-cyan-2: #0b84c6;
+  --to-navy: #10498b;
+  --to-bg: #f4f8fc;
+  --to-panel: #ffffff;
+  --to-border: #dbe8f3;
+  --to-border-strong: rgba(0, 174, 239, 0.55);
+  --to-text: #0f2547;
+  --to-muted: #5b6f8c;
+  --to-faint: #8597b0;
+  --to-tint: #e8f6fd;
+  --to-input: #ffffff;
+  --to-glow: 0 0 0 1px rgba(0, 174, 239, 0.35), 0 8px 24px rgba(0, 174, 239, 0.14);
+  color-scheme: light;
+}
+html.dark {
+  --to-cyan: #00aeef;
+  --to-cyan-2: #5cc8f5;
+  --to-navy: #10498b;
+  --to-bg: #070d1a;
+  --to-panel: rgba(16, 28, 52, 0.72);
+  --to-border: rgba(91, 160, 230, 0.16);
+  --to-border-strong: rgba(0, 174, 239, 0.45);
+  --to-text: #e6eefb;
+  --to-muted: #8ea3c4;
+  --to-faint: #6f83a6;
+  --to-tint: rgba(0, 174, 239, 0.12);
+  --to-input: rgba(7, 13, 26, 0.65);
+  --to-glow: 0 0 0 1px rgba(0, 174, 239, 0.35), 0 8px 30px rgba(0, 174, 239, 0.18);
+  color-scheme: dark;
+}
+
+body {
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(0, 174, 239, 0.08), transparent 60%),
+    var(--to-bg) !important;
+  background-attachment: fixed !important;
+  color: var(--to-text) !important;
+  -webkit-font-smoothing: antialiased;
+}
+html.dark body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(0, 174, 239, 0.14), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(16, 73, 139, 0.35), transparent 60%),
+    var(--to-bg) !important;
+}
+
+/* ---------- Sidebar & brand ---------- */
+.to-sidebar {
+  background: #ffffff;
+  border-right: 1px solid var(--to-border);
+  box-shadow: 4px 0 24px rgba(16, 73, 139, 0.06);
+}
+html.dark .to-sidebar {
+  background: linear-gradient(180deg, rgba(11, 20, 38, 0.95), rgba(7, 13, 26, 0.95));
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+}
+.to-logo-dark { display: none; }
+html.dark .to-logo-light { display: none; }
+html.dark .to-logo-dark { display: block; }
+.to-brand-sub { color: var(--to-navy); }
+html.dark .to-brand-sub { color: var(--to-muted); }
+.to-nav { color: var(--to-muted); transition: color 0.2s, background 0.2s, transform 0.15s; }
+.to-nav:hover { color: var(--to-navy); background: var(--to-tint); transform: translateX(2px); }
+html.dark .to-nav:hover { color: #fff; }
+.to-nav-active,
+.to-nav-active:hover {
+  color: #fff;
+  background: linear-gradient(135deg, var(--to-cyan), var(--to-navy));
+  box-shadow: 0 6px 18px rgba(0, 174, 239, 0.25);
+}
+html.dark .to-nav-active {
+  background: linear-gradient(135deg, rgba(0, 174, 239, 0.3), rgba(16, 73, 139, 0.45));
+  box-shadow: var(--to-glow);
+}
+.to-theme {
+  display: flex; width: 100%; gap: 4px; padding: 3px; border-radius: 10px;
+  background: var(--to-tint); border: 1px solid var(--to-border);
+}
+.to-theme button {
+  flex: 1; border-radius: 8px; padding: 4px 0; font-size: 12px; color: var(--to-muted);
+}
+.to-theme button[aria-pressed="true"] { background: var(--to-panel); color: var(--to-navy); box-shadow: 0 1px 3px rgba(16, 73, 139, 0.15); font-weight: 600; }
+html.dark .to-theme button[aria-pressed="true"] { background: rgba(0, 174, 239, 0.25); color: #fff; }
+
+/* ---------- Headings ---------- */
+main h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--to-navy), var(--to-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+main h2 { color: var(--to-navy); }
+html.dark main h1 { background-image: linear-gradient(90deg, #fff, var(--to-cyan-2)); }
+html.dark main h2 { color: #fff; }
+
+/* ---------- Surfaces ---------- */
+body .bg-white { background: var(--to-panel) !important; }
+html.dark body .bg-white { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+body .bg-gray-50, body .bg-gray-100 { background-color: #f3f8fc !important; }
+html.dark body .bg-gray-50, html.dark body .bg-gray-100 { background-color: rgba(255, 255, 255, 0.03) !important; }
+body .hover\:bg-gray-50:hover, body .hover\:bg-gray-100:hover { background-color: var(--to-tint) !important; }
+html.dark body .bg-gray-900, html.dark body .bg-gray-950 { background-color: #050a14 !important; }
+body .border, body .border-b, body .border-t, body .border-r, body .border-l,
+body .divide-y > :not([hidden]) ~ :not([hidden]) { border-color: var(--to-border) !important; }
+body .rounded, body .rounded-lg { border-radius: 14px; }
+body table.border { overflow: hidden; }
+body .shadow-sm { box-shadow: 0 4px 16px rgba(16, 73, 139, 0.07) !important; }
+html.dark body .shadow-sm { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important; }
+body .bg-white.shadow-sm:hover { border-color: var(--to-border-strong) !important; box-shadow: var(--to-glow) !important; }
+
+/* ---------- Text ---------- */
+body .text-gray-900, body .text-gray-700 { color: var(--to-text) !important; }
+body .text-gray-600, body .text-gray-500 { color: var(--to-muted) !important; }
+body .text-gray-400, body .text-gray-300 { color: var(--to-faint) !important; }
+body .text-blue-600, body .text-blue-700 { color: var(--to-cyan-2) !important; }
+body .text-blue-900 { color: var(--to-navy) !important; }
+html.dark body .text-blue-900 { color: var(--to-cyan-2) !important; }
+html.dark body .text-green-600, html.dark body .text-green-700 { color: #34d399 !important; }
+html.dark body .text-amber-600, html.dark body .text-amber-700 { color: #fbbf24 !important; }
+html.dark body .text-red-600, html.dark body .text-red-700 { color: #f87171 !important; }
+
+/* ---------- Tinted callouts ---------- */
+body .bg-blue-50, body .bg-blue-100 { background-color: var(--to-tint) !important; }
+body .border-blue-200, body .border-blue-300 { border-color: rgba(0, 174, 239, 0.35) !important; }
+html.dark body .bg-green-50 { background-color: rgba(52, 211, 153, 0.1) !important; }
+html.dark body .bg-amber-50 { background-color: rgba(251, 191, 36, 0.1) !important; }
+html.dark body .bg-red-50, html.dark body .hover\:bg-red-50:hover { background-color: rgba(248, 113, 113, 0.1) !important; }
+html.dark body .border-red-300 { border-color: rgba(248, 113, 113, 0.45) !important; }
+
+/* ---------- Buttons & inputs ---------- */
+body .bg-blue-600 {
+  background: linear-gradient(135deg, var(--to-cyan), #0a7fc0) !important;
+  box-shadow: 0 6px 18px rgba(0, 174, 239, 0.28);
+  border-radius: 10px;
+  transition: box-shadow 0.2s, transform 0.12s;
+}
+body .bg-blue-600:hover { box-shadow: 0 8px 26px rgba(0, 174, 239, 0.45); }
+body .bg-blue-600:active { transform: translateY(1px); }
+body .bg-blue-600:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+body input, body textarea, body select {
+  background-color: var(--to-input);
+  border-color: var(--to-border);
+  color: var(--to-text);
+  border-radius: 10px;
+}
+body input:focus, body textarea:focus, body select:focus {
+  outline: none;
+  border-color: var(--to-cyan) !important;
+  box-shadow: 0 0 0 4px rgba(0, 174, 239, 0.18);
+}
+body ::placeholder { color: var(--to-faint); }
+body thead { letter-spacing: 0.08em; }
+
+/* ---------- Scrollbars & selection ---------- */
+::selection { background: rgba(0, 174, 239, 0.3); }
+* { scrollbar-width: thin; scrollbar-color: rgba(0, 174, 239, 0.35) transparent; }

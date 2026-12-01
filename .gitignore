@@ -1,0 +1,36 @@
+# Secrets & PKI — NEVER commit
+pki/out/
+*.key
+*.pem
+*.crt
+!pki/README.md
+.env
+.env.*
+
+# Go
+/dist/
+*.exe
+*.test
+vendor/
+
+# Node / Next.js
+node_modules/
+gui/.next/
+gui/out/
+npm-debug.log*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime state — operator password hashes, initial admin password, org tokens,
+# AI config and chat history. NEVER commit.
+data/
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# graphify knowledge graph (local, rebuilt by graphify update)
+graphify-out/

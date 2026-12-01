@@ -1,0 +1,58 @@
+# SuperPower troubleshooting workflow plugin — FortiSIEM Log Ingestion.
+# Diagnoses a collector that has stopped shipping events to the supervisor.
+# See docs/17-workflow-engine.md and docs/30-e2e-examples.md.
+id: fortisiem.log_ingestion
+name: FortiSIEM Log Ingestion
+version: 1.0.0
+applies_to: [FortiSIEM]
+description: Diagnose stalled event ingestion from a FortiSIEM collector.
+inputs:
+  - name: infra_id
+    type: infra_ref
+    required: true
+steps:
+  - id: uplink
+    name: Collector→Supervisor Port
+    tool: agent.check_port
+    args: { host_from_infra: true, port: 5671 }
+    classification: READ_ONLY
+    on_fail: { severity: critical, continue: true }
+
+  - id: phstatus
+    name: Collector Services
+    tool: agent.ssh_command
+    args: { command: "phstatus" }
+    classification: DIAGNOSTIC
+    expect: { stdout_contains: "phAgentManager" }
+    on_fail: { severity: critical, continue: true }
+
+  - id: disk
+    name: Collector Buffer Disk
+    tool: agent.get_disk
+    classification: DIAGNOSTIC
+    assert: { metric: "max_usage_pct", lt: 90 }
+    on_fail: { severity: critical, continue: true }
+
+  - id: ntp
+    name: Time Sync
+    tool: agent.ssh_command
+    args: { command: "chronyc tracking || ntpq -p" }
+    classification: DIAGNOSTIC
+    on_fail: { severity: medium, continue: true }
+
+  - id: logs
+    name: Pipeline Errors
+    tool: agent.collect_logs
+    args: { unit: "phoenix", since: "6h", grep: "ERROR|disk|upload|queue" }
+    classification: DIAGNOSTIC
+
+remediations:
+  - when: "phstatus.stdout_contains('DOWN')"
+    propose:
+      tool: agent.ssh_command
+      args: { command: "phtools --stop all && phtools --start all" }
+      classification: HIGH_RISK
+      reason: "Collector agent process is down; restart FortiSIEM processes to resume ingestion."
+
+output:
+  summary_template: "FortiSIEM collector {{infra.name}}: {{failed_count}} issue(s). {{top_finding}}"
